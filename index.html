@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>UPP Compliance</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #c8c8c8;
+      min-height: 100vh;
+      padding: 10px;
+      font-size: 13px;
+    }
+
+    .card {
+      max-width: 480px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 3px 14px rgba(0,0,0,0.25);
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      padding: 14px 10px 10px;
+      border-bottom: 2px solid #222;
+    }
+    .header h1 { font-size: 19px; font-weight: bold; letter-spacing: 1px; }
+
+    /* ── DC / MID fields ── */
+    .top-fields { padding: 8px 12px 6px; border-bottom: 1px solid #bbb; }
+    .field-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+    .field-row label { font-weight: bold; width: 32px; }
+    .field-row .colon { font-weight: bold; }
+    .field-row input {
+      flex: 1;
+      border: 1.5px solid #999;
+      border-radius: 4px;
+      padding: 5px 8px;
+      font-size: 13px;
+    }
+    .search-wrap { position: relative; flex: 1; }
+    .search-wrap input { width: 100%; padding-right: 28px; }
+    .search-wrap .ico {
+      position: absolute; right: 7px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px; cursor: pointer; color: #555;
+    }
+
+    /* ── Table ── */
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; min-width: 420px; }
+
+    thead th {
+      background: #2e1f8a;
+      color: #fff;
+      font-size: 10.5px;
+      padding: 7px 4px;
+      text-align: center;
+      border: 1px solid #1a0f6e;
+      line-height: 1.3;
+    }
+
+    tbody tr { background: #a0a0a0; }
+    tbody tr:nth-child(even) { background: #969696; }
+    tbody td {
+      padding: 5px 3px;
+      border: 1px solid #888;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    /* MID link */
+    .mid-cell {
+      color: #00008b;
+      text-decoration: underline;
+      font-weight: bold;
+      font-size: 12px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Number inputs */
+    td input[type="number"] {
+      width: 42px;
+      padding: 4px 2px;
+      border: 1.5px solid #ccc;
+      background: #fff;
+      border-radius: 3px;
+      font-size: 12px;
+      text-align: center;
+    }
+    td input[type="number"]::-webkit-inner-spin-button,
+    td input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    /* Camera buttons */
+    .cam-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff;
+      border: 1.5px solid #bbb;
+      border-radius: 5px;
+      padding: 5px 6px;
+      font-size: 10.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: Arial, sans-serif;
+      transition: background .15s;
+    }
+    .cam-btn.captured { background: #d4f5de; border-color: #2e9e52; }
+    .cam-btn svg { flex-shrink: 0; }
+    input[type="file"] { display: none; }
+
+    /* Dropdown */
+    select {
+      background: #fff;
+      border: 1.5px solid #bbb;
+      border-radius: 3px;
+      padding: 4px 2px;
+      font-size: 11px;
+      max-width: 78px;
+    }
+
+    /* ── Bottom buttons ── */
+    .btn-area { padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      letter-spacing: .5px;
+      transition: filter .15s;
+    }
+    .btn:active { filter: brightness(.92); }
+    .btn-add  { background: #e2e2e2; color: #222; border: 1.5px solid #bbb; }
+    .btn-sub  { background: #d5d5d5; color: #222; border: 1.5px solid #aaa; }
+
+    /* ── Modal ── */
+    .modal {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.85); z-index: 999;
+      align-items: center; justify-content: center;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: 10px;
+      padding: 12px; max-width: 94vw; max-height: 92vh;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .modal-box img { max-width: 100%; max-height: 68vh; border-radius: 6px; display: block; }
+    .modal-box .re-btn {
+      background: #e2e2e2; border: none; border-radius: 5px;
+      padding: 9px; font-size: 13px; cursor: pointer; font-weight: bold;
+    }
+    .modal-close {
+      background: #2e1f8a; color: #fff; border: none;
+      border-radius: 5px; padding: 9px; font-size: 13px;
+      cursor: pointer; font-weight: bold;
+    }
+
+    /* ── Edit MID modal ── */
+    .mid-modal {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.7); z-index: 1000;
+      align-items: center; justify-content: center;
+    }
+    .mid-modal.open { display: flex; }
+    .mid-modal-box {
+      background: #fff; border-radius: 10px;
+      padding: 16px; width: 85vw; max-width: 320px;
+    }
+    .mid-modal-box h3 { margin-bottom: 10px; font-size: 15px; text-align: center; }
+    .mid-modal-box input {
+      width: 100%; padding: 8px; border: 1.5px solid #999;
+      border-radius: 5px; font-size: 15px; margin-bottom: 12px;
+    }
+    .mid-modal-btns { display: flex; gap: 8px; }
+    .mid-modal-btns button {
+      flex: 1; padding: 9px; border-radius: 5px; border: none;
+      font-size: 13px; font-weight: bold; cursor: pointer;
+    }
+    .mid-save { background: #2e1f8a; color: #fff; }
+    .mid-cancel { background: #e2e2e2; color: #333; }
+
+    /* ── History modal ── */
+    .hist-modal {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.8); z-index: 1100;
+      align-items: flex-start; justify-content: center;
+      padding: 20px 10px;
+      overflow-y: auto;
+    }
+    .hist-modal.open { display: flex; }
+    .hist-box {
+      background: #fff; border-radius: 10px;
+      width: 100%; max-width: 460px;
+      overflow: hidden;
+    }
+    .hist-header {
+      background: #2e1f8a; color: #fff;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px;
+    }
+    .hist-header h2 { font-size: 16px; }
+    .hist-header button {
+      background: none; border: none; color: #fff;
+      font-size: 20px; cursor: pointer; line-height: 1;
+    }
+    .hist-toolbar {
+      display: flex; justify-content: flex-end;
+      padding: 8px 12px; border-bottom: 1px solid #ddd;
+    }
+    .hist-toolbar button {
+      background: #f44336; color: #fff; border: none;
+      border-radius: 5px; padding: 6px 12px;
+      font-size: 12px; cursor: pointer; font-weight: bold;
+    }
+    .hist-list { padding: 8px; display: flex; flex-direction: column; gap: 8px; max-height: 72vh; overflow-y: auto; }
+    .hist-empty { text-align: center; color: #999; padding: 28px; font-size: 14px; }
+    .hist-item {
+      border: 1.5px solid #ddd; border-radius: 7px;
+      overflow: hidden;
+    }
+    .hist-item-head {
+      background: #f5f5f5; padding: 8px 10px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .hist-item-head .hist-dc { font-weight: bold; font-size: 13px; }
+    .hist-item-head .hist-date { font-size: 11px; color: #666; }
+    .hist-item-body { padding: 6px 10px 8px; font-size: 12px; color: #444; }
+    .hist-item-body span { margin-right: 10px; }
+    .hist-item-actions { display: flex; gap: 6px; padding: 0 10px 8px; }
+    .hist-dl {
+      flex: 1; background: #2e1f8a; color: #fff; border: none;
+      border-radius: 5px; padding: 7px; font-size: 12px;
+      cursor: pointer; font-weight: bold;
+    }
+    .hist-del {
+      background: #eee; color: #c00; border: 1.5px solid #ddd;
+      border-radius: 5px; padding: 7px 10px; font-size: 12px;
+      cursor: pointer; font-weight: bold;
+    }
+    .btn-hist { background: #2e1f8a; color: #fff; border: none; }
+
+    /* ── Login screen ── */
+    #loginScreen {
+      position: fixed; inset: 0; z-index: 2000;
+      background: #2e1f8a;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    #loginScreen.hidden { display: none; }
+    .login-box {
+      background: #fff; border-radius: 14px;
+      padding: 30px 24px; width: 100%; max-width: 340px;
+      box-shadow: 0 8px 28px rgba(0,0,0,.4);
+    }
+    .login-logo {
+      text-align: center; margin-bottom: 6px;
+      font-size: 11px; letter-spacing: 2px; color: #999; text-transform: uppercase;
+    }
+    .login-box h2 {
+      text-align: center; font-size: 20px;
+      margin-bottom: 18px; color: #2e1f8a; font-weight: bold;
+    }
+    .login-box label { font-size: 12px; font-weight: bold; display: block; margin-bottom: 4px; color: #333; }
+    .login-box input[type=text],
+    .login-box input[type=password] {
+      width: 100%; padding: 10px 12px; border: 1.5px solid #ccc;
+      border-radius: 7px; font-size: 14px; margin-bottom: 14px;
+      outline: none; transition: border-color .2s;
+    }
+    .login-box input:focus { border-color: #2e1f8a; }
+    .login-btn {
+      width: 100%; padding: 13px; background: #2e1f8a; color: #fff;
+      border: none; border-radius: 7px; font-size: 15px;
+      font-weight: bold; cursor: pointer; letter-spacing: .5px;
+      transition: filter .15s;
+    }
+    .login-btn:active { filter: brightness(.88); }
+    .login-error {
+      background: #ffe5e5; color: #c00; border-radius: 6px;
+      padding: 8px 12px; font-size: 12px; margin-bottom: 14px;
+      display: none; text-align: center;
+    }
+    .login-error.show { display: block; }
+    /* Logout / user badge in header */
+    .header { position: relative; }
+    .header-meta {
+      display: flex; align-items: center; justify-content: center;
+      gap: 10px; margin-top: 4px;
+    }
+    .header-user { font-size: 11px; color: #555; }
+    .logout-btn {
+      background: none; border: 1.5px solid #aaa;
+      border-radius: 5px; padding: 3px 9px;
+      font-size: 11px; cursor: pointer; color: #555;
+      transition: background .15s;
+    }
+    .logout-btn:active { background: #eee; }
+  </style>
+</head>
+<body>
+
+<!-- ══ Login Screen ══ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">Warehouse Compliance</div>
+    <h2>UPP COMPLIANCE</h2>
+    <div class="login-error" id="loginError">Invalid username or password.</div>
+    <label for="loginUser">Username</label>
+    <input type="text" id="loginUser" autocomplete="username" autocorrect="off" autocapitalize="none" placeholder="Enter username">
+    <label for="loginPass">Password</label>
+    <input type="password" id="loginPass" autocomplete="current-password" placeholder="Enter password">
+    <button class="login-btn" onclick="doLogin()">Sign In</button>
+  </div>
+</div>
+
+<div class="card" id="mainApp" style="display:none">
+  <!-- Header -->
+  <div class="header">
+    <h1>UPP COMPLIANCE</h1>
+    <div class="header-meta">
+      <span class="header-user" id="headerUser"></span>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- DC / MID -->
+  <div class="top-fields">
+    <div class="field-row">
+      <label for="dc">DC</label>
+      <span class="colon">:</span>
+      <input type="text" id="dc" autocomplete="off">
+    </div>
+    <div class="field-row">
+      <label for="mid-search">MID</label>
+      <span class="colon">:</span>
+      <div class="search-wrap">
+        <input type="text" id="mid-search" autocomplete="off">
+        <span class="ico" onclick="filterByMid()">&#128269;</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>MID</th>
+          <th>Box Per<br>Tier</th>
+          <th>Jumlah<br>Tier</th>
+          <th>Foto Product 1 Pal<br>(Terlihat dari 2 sisi)</th>
+          <th>Problem<br>Susunan</th>
+          <th>Foto Headspace<br>(Optional)</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- Buttons -->
+  <div class="btn-area">
+    <button class="btn btn-add" onclick="addRow()">Add Row</button>
+    <button class="btn btn-hist" onclick="openHistory()">&#128336; View History</button>
+    <button class="btn btn-sub" onclick="submitData()">Submit</button>
+  </div>
+</div>
+
+<!-- Image Preview Modal -->
+<div class="modal" id="previewModal">
+  <div class="modal-box">
+    <img id="previewImg" src="" alt="Preview">
+    <label class="re-btn" id="retakeLabel">&#128247; Retake Photo</label>
+    <input type="file" id="retakeInput" accept="image/*" capture="environment">
+    <button class="modal-close" onclick="closePreview()">&#10005; Close</button>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div class="hist-modal" id="histModal">
+  <div class="hist-box">
+    <div class="hist-header">
+      <h2>&#128336; Submission History</h2>
+      <button onclick="closeHistory()">&#10005;</button>
+    </div>
+    <div class="hist-toolbar">
+      <button onclick="clearHistory()">&#128465; Clear All</button>
+    </div>
+    <div class="hist-list" id="histList"></div>
+  </div>
+</div>
+
+<!-- Edit MID Modal -->
+<div class="mid-modal" id="midModal">
+  <div class="mid-modal-box">
+    <h3>Edit MID</h3>
+    <input type="text" id="midInput" placeholder="Enter MID number" inputmode="numeric">
+    <div class="mid-modal-btns">
+      <button class="mid-save" onclick="saveMid()">Save</button>
+      <button class="mid-cancel" onclick="closeMidModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ════════════════════════════════════════════════════════
+  // USER CONFIG — edit this list to manage app users.
+  // This app runs fully client-side (no backend).
+  // Credentials are stored in source — for internal use only.
+  // ════════════════════════════════════════════════════════
+  const USERS = [
+    { username: 'admin',  password: 'admin123' },
+    { username: 'user1',  password: 'pass1'    },
+    { username: 'user2',  password: 'pass2'    },
+  ];
+  // ════════════════════════════════════════════════════════
+
+  let currentUser = null;
+
+  function doLogin() {
+    const u = document.getElementById('loginUser').value.trim();
+    const p = document.getElementById('loginPass').value;
+    const errEl = document.getElementById('loginError');
+    const match = USERS.find(x => x.username === u && x.password === p);
+    if (!match) {
+      errEl.classList.add('show');
+      document.getElementById('loginPass').value = '';
+      return;
+    }
+    errEl.classList.remove('show');
+    currentUser = u;
+    localStorage.setItem('upp_session', u);
+    startApp();
+  }
+
+  function doLogout() {
+    if (!confirm('Log out?')) return;
+    localStorage.removeItem('upp_session');
+    currentUser = null;
+    document.getElementById('mainApp').style.display = 'none';
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+  }
+
+  function startApp() {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('mainApp').style.display = '';
+    document.getElementById('headerUser').textContent = '\u{1F464} ' + currentUser;
+  }
+
+  // Restore session on page reload
+  (function checkSession() {
+    const saved = localStorage.getItem('upp_session');
+    if (saved && USERS.find(x => x.username === saved)) {
+      currentUser = saved;
+      startApp();
+    }
+  })();
+
+  // Submit login on Enter key
+  ['loginUser', 'loginPass'].forEach(function(id) {
+    document.getElementById(id).addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') doLogin();
+    });
+  });
+
+  // ── State ──────────────────────────────────────────────
+  const DEFAULT_MIDS = ['20030','20050','20089','20041','50050','50051'];
+  const PROBLEM_OPTS = ['','Ya','Tidak','Minor','Major'];
+  let rowId = 0;
+  const photos = {};           // { "rowId_tipo": dataURL }
+  let previewCtx = null;       // { rowId, tipo }
+  let midCtx = null;           // rowId being edited
+
+  // ── Build a table row ──────────────────────────────────
+  function makeRow(mid) {
+    const id = ++rowId;
+    const tr = document.createElement('tr');
+    tr.id = 'r' + id;
+    tr.dataset.mid = mid || '';
+
+    // --- MID cell ---
+    const tdMid = document.createElement('td');
+    const midBtn = document.createElement('button');
+    midBtn.className = 'mid-cell';
+    midBtn.textContent = mid || '------';
+    midBtn.onclick = () => openMidModal(id);
+    tdMid.appendChild(midBtn);
+    tr.appendChild(tdMid);
+
+    // --- Box Per Tier ---
+    const tdBox = document.createElement('td');
+    const boxInp = document.createElement('input');
+    boxInp.type = 'number'; boxInp.min = '0'; boxInp.id = 'box' + id;
+    tdBox.appendChild(boxInp);
+    tr.appendChild(tdBox);
+
+    // --- Jumlah Tier ---
+    const tdTier = document.createElement('td');
+    const tierInp = document.createElement('input');
+    tierInp.type = 'number'; tierInp.min = '0'; tierInp.id = 'tier' + id;
+    tdTier.appendChild(tierInp);
+    tr.appendChild(tdTier);
+
+    // --- Foto Full Pallet ---
+    const tdFoto = document.createElement('td');
+    const fotoLabel = document.createElement('label');
+    fotoLabel.className = 'cam-btn';
+    fotoLabel.id = 'fl' + id;
+    fotoLabel.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Foto Full Pallet`;
+    const fotoFile = document.createElement('input');
+    fotoFile.type = 'file'; fotoFile.accept = 'image/*'; fotoFile.capture = 'environment';
+    fotoFile.id = 'fi' + id;
+    fotoFile.onchange = e => capturePhoto(e, id, 'pallet');
+    fotoLabel.htmlFor = 'fi' + id;
+    // tap on label if photo exists → preview
+    fotoLabel.onclick = e => {
+      if (photos['r' + id + '_pallet']) { e.preventDefault(); openPreview(id, 'pallet'); }
+    };
+    tdFoto.appendChild(fotoLabel);
+    tdFoto.appendChild(fotoFile);
+    tr.appendChild(tdFoto);
+
+    // --- Problem Susunan ---
+    const tdProb = document.createElement('td');
+    const sel = document.createElement('select');
+    sel.id = 'prob' + id;
+    PROBLEM_OPTS.forEach(o => {
+      const opt = document.createElement('option');
+      opt.value = o; opt.textContent = o || '--';
+      sel.appendChild(opt);
+    });
+    tdProb.appendChild(sel);
+    tr.appendChild(tdProb);
+
+    // --- Foto Headspace ---
+    const tdHead = document.createElement('td');
+    const headLabel = document.createElement('label');
+    headLabel.className = 'cam-btn';
+    headLabel.id = 'hl' + id;
+    headLabel.textContent = 'Foto Headspace';
+    const headFile = document.createElement('input');
+    headFile.type = 'file'; headFile.accept = 'image/*'; headFile.capture = 'environment';
+    headFile.id = 'hi' + id;
+    headFile.onchange = e => capturePhoto(e, id, 'head');
+    headLabel.htmlFor = 'hi' + id;
+    headLabel.onclick = e => {
+      if (photos['r' + id + '_head']) { e.preventDefault(); openPreview(id, 'head'); }
+    };
+    tdHead.appendChild(headLabel);
+    tdHead.appendChild(headFile);
+    tr.appendChild(tdHead);
+
+    return tr;
+  }
+
+  // ── Photo capture ──────────────────────────────────────
+  function capturePhoto(e, id, tipo) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const key = 'r' + id + '_' + tipo;
+      photos[key] = ev.target.result;
+      const labelId = tipo === 'pallet' ? 'fl' : 'hl';
+      const lbl = document.getElementById(labelId + id);
+      if (lbl) lbl.classList.add('captured');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ── Preview modal ──────────────────────────────────────
+  function openPreview(id, tipo) {
+    const key = 'r' + id + '_' + tipo;
+    previewCtx = { id, tipo };
+    document.getElementById('previewImg').src = photos[key] || '';
+    // Wire retake button
+    const retakeInp = document.getElementById('retakeInput');
+    retakeInp.onchange = ev => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e2 => {
+        photos[key] = e2.target.result;
+        document.getElementById('previewImg').src = e2.target.result;
+        retakeInp.value = '';
+      };
+      reader.readAsDataURL(file);
+    };
+    document.getElementById('retakeLabel').htmlFor = 'retakeInput';
+    document.getElementById('previewModal').classList.add('open');
+  }
+  function closePreview() {
+    document.getElementById('previewModal').classList.remove('open');
+    previewCtx = null;
+  }
+
+  // ── MID modal ──────────────────────────────────────────
+  function openMidModal(id) {
+    midCtx = id;
+    document.getElementById('midInput').value = document.getElementById('r' + id).dataset.mid || '';
+    document.getElementById('midModal').classList.add('open');
+    setTimeout(() => document.getElementById('midInput').focus(), 80);
+  }
+  function saveMid() {
+    const val = document.getElementById('midInput').value.trim();
+    const tr = document.getElementById('r' + midCtx);
+    tr.dataset.mid = val;
+    tr.querySelector('.mid-cell').textContent = val || '------';
+    closeMidModal();
+  }
+  function closeMidModal() {
+    document.getElementById('midModal').classList.remove('open');
+    midCtx = null;
+  }
+  document.getElementById('midInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveMid(); });
+
+  // ── Add row ────────────────────────────────────────────
+  function addRow() {
+    document.getElementById('tbody').appendChild(makeRow(''));
+  }
+
+  // ── Filter by MID search ───────────────────────────────
+  function filterByMid() {
+    const q = document.getElementById('mid-search').value.trim().toLowerCase();
+    document.querySelectorAll('#tbody tr').forEach(tr => {
+      tr.style.display = (!q || tr.dataset.mid.toLowerCase().includes(q)) ? '' : 'none';
+    });
+  }
+  document.getElementById('mid-search').addEventListener('input', filterByMid);
+
+  // ── LocalStorage history helpers ──────────────────────
+  function lsKey() { return 'upp_history_' + (currentUser || 'guest'); }
+  function loadHistory() { try { return JSON.parse(localStorage.getItem(lsKey()) || '[]'); } catch { return []; } }
+  function saveHistory(arr) { localStorage.setItem(lsKey(), JSON.stringify(arr)); }
+
+  // ── Submit ─────────────────────────────────────────────
+  function submitData() {
+    const dc = document.getElementById('dc').value.trim();
+    if (!dc) { alert('Please fill in the DC field.'); return; }
+
+    const rows = [];
+    let valid = true;
+    document.querySelectorAll('#tbody tr').forEach(tr => {
+      if (tr.style.display === 'none') return;
+      const id = tr.id.slice(1);
+      const mid  = tr.dataset.mid;
+      const box  = document.getElementById('box'  + id).value;
+      const tier = document.getElementById('tier' + id).value;
+      const prob = document.getElementById('prob' + id).value;
+      const palletKey = 'r' + id + '_pallet';
+      const headKey   = 'r' + id + '_head';
+      const hasPallet = !!photos[palletKey];
+      const hasHead   = !!photos[headKey];
+
+      if (!mid || !box || !tier || !hasPallet) { valid = false; }
+      rows.push({
+        mid, box, tier, prob,
+        fotoPallet:    photos[palletKey] || null,
+        fotoHeadspace: photos[headKey]   || null,
+      });
+    });
+
+    if (!valid) {
+      alert('Please complete all required fields:\n• MID\n• Box Per Tier\n• Jumlah Tier\n• Foto Full Pallet\n\nfor every row before submitting.');
+      return;
+    }
+
+    const now = new Date();
+    const payload = { id: now.getTime(), submittedAt: now.toISOString(), dc, rows };
+
+    // Save metadata to localStorage history (no base64 photos — stays lightweight)
+    const metaEntry = {
+      id: payload.id,
+      submittedAt: payload.submittedAt,
+      dc: payload.dc,
+      rowCount: rows.length,
+      mids: rows.map(r => r.mid).join(', '),
+    };
+    const hist = loadHistory();
+    hist.unshift(metaEntry);
+    if (hist.length > 100) hist.splice(100);
+    saveHistory(hist);
+
+    // Download full JSON (includes photos as base64)
+    downloadPayload(payload);
+    alert('Submitted! History saved and full data downloaded as JSON.');
+  }
+
+  function downloadPayload(payload) {
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = 'UPP_' + payload.dc + '_' + payload.submittedAt.slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // ── History modal ──────────────────────────────────────
+  function openHistory() { renderHistory(); document.getElementById('histModal').classList.add('open'); }
+  function closeHistory() { document.getElementById('histModal').classList.remove('open'); }
+  function clearHistory() {
+    if (!confirm('Clear all submission history? This cannot be undone.')) return;
+    localStorage.removeItem(lsKey());
+    renderHistory();
+  }
+  function deleteHistoryEntry(id) {
+    saveHistory(loadHistory().filter(e => e.id !== id));
+    renderHistory();
+  }
+  function downloadHistoryEntry(id) {
+    const entry = loadHistory().find(e => e.id === id);
+    if (!entry) return;
+    const blob = new Blob([JSON.stringify(entry, null, 2)], { type: 'application/json' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url;
+    a.download = 'UPP_' + entry.dc + '_' + entry.submittedAt.slice(0, 10) + '_meta.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function renderHistory() {
+    const hist = loadHistory();
+    const list = document.getElementById('histList');
+    if (!hist.length) { list.innerHTML = '<div class="hist-empty">No submissions yet.</div>'; return; }
+    list.innerHTML = hist.map(e => {
+      const d = new Date(e.submittedAt);
+      const dateStr = d.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
+      const timeStr = d.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
+      return `
+        <div class="hist-item">
+          <div class="hist-item-head">
+            <span class="hist-dc">DC: ${escHtml(e.dc)}</span>
+            <span class="hist-date">${dateStr} ${timeStr}</span>
+          </div>
+          <div class="hist-item-body">
+            <span>&#128230; ${e.rowCount} row(s)</span>
+            <span style="word-break:break-all">MID: ${escHtml(e.mids)}</span>
+          </div>
+          <div class="hist-item-actions">
+            <button class="hist-dl" onclick="downloadHistoryEntry(${e.id})">&#8595; Download JSON</button>
+            <button class="hist-del" onclick="deleteHistoryEntry(${e.id})">&#128465;</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ── Init default rows ──────────────────────────────────
+  const tbody = document.getElementById('tbody');
+  DEFAULT_MIDS.forEach(m => tbody.appendChild(makeRow(m)));
+</script>
+</body>
+</html>
